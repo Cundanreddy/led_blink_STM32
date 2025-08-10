@@ -34,7 +34,7 @@ cargo install cargo-generate
 
 ```bash
 cargo generate \
-    --git https://github.com/knurling-rs/app-template \
+    --git https://github.com/Cundanreddy/LED_blink_STM32 \
     --branch main \
     --name my-app
 ```
@@ -47,7 +47,7 @@ Let's walk through them together now.
 
 Pick a chip from ` probe-rs chip list` and enter it into `.cargo/config.toml`.
 
-If, for example, you have a nRF52840 Development Kit from one of [our workshops], replace `{{chip}}` with `nRF52840_xxAA`.
+If, for example, you have a stm32f4 Development Kit from one of [our workshops], replace `{{chip}}` with `STM32F407VG`.
 
 [our workshops]: https://github.com/ferrous-systems/embedded-trainings-2020
 
@@ -55,7 +55,7 @@ If, for example, you have a nRF52840 Development Kit from one of [our workshops]
  # .cargo/config.toml
  [target.'cfg(all(target_arch = "arm", target_os = "none"))']
 -runner = "probe-rs run --chip {{chip}}"
-+runner = "probe-rs run --chip nRF52840_xxAA"
++runner = "probe-rs run --chip STM32F407VG"
 ```
 
 ### 2.1 Pass custom log format
@@ -90,15 +90,15 @@ rustup target add thumbv7em-none-eabihf
 
 In `Cargo.toml`, list the Hardware Abstraction Layer (HAL) for your board as a dependency.
 
-For the nRF52840 you'll want to use the [`nrf52840-hal`].
+For the stm32f4 you'll want to use the [`stm32f4xx-hal`].
 
-[`nrf52840-hal`]: https://crates.io/crates/nrf52840-hal
+[`stm32f4xx-hal`]: https://crates.io/crates/stm32f4xx-hal
 
 ```diff
  # Cargo.toml
  [dependencies]
 -# some-hal = "1.2.3"
-+nrf52840-hal = "0.14.0"
++stm32f4xx-hal = "0.14.0"
 ```
 
 ⚠️ Note for RP2040 users ⚠️
@@ -112,12 +112,12 @@ Now that you have selected a HAL, fix the HAL import in `src/lib.rs`
 ```diff
  // my-app/src/lib.rs
 -// use some_hal as _; // memory layout
-+use nrf52840_hal as _; // memory layout
++use stm32f4xx-hal as _; // memory layout
 ```
 
 ### (6. Get a linker script)
 
-Some HAL crates require that you manually copy over a file called `memory.x` from the HAL to the root of your project. For nrf52840-hal, this is done automatically so no action is needed. For other HAL crates, you can get it from your local Cargo folder, the default location is under:
+Some HAL crates require that you manually copy over a file called `memory.x` from the HAL to the root of your project. For stm32f4xx-hal, this is done automatically so no action is needed. For other HAL crates, you can get it from your local Cargo folder, the default location is under:
 
 ```text
 ~/.cargo/registry/src/
@@ -128,9 +128,9 @@ Not all HALs provide a `memory.x` file, you may need to write it yourself. Check
 ### 7. Run!
 
 You are now all set to `cargo-run` your first `defmt`-powered application!
-There are some examples in the `src/bin` directory.
+There are some examples code for led blink in the `src/bin` directory.
 
-Start by `cargo run`-ning `my-app/src/bin/hello.rs`:
+Start by `cargo run`-ning `my-app/src/bin/led_blink_hal.rs`:
 
 ```console
 $ # `rb` is an alias for `run --bin`
@@ -165,48 +165,14 @@ If you are using [rust-analyzer] with VS Code for IDE-like features you can add 
 }
 ```
 
+### (9. LED blink Logic)
+
+If you want to change the logic of the led bliunk go the led_blink_hal.rs or led_blink.rs file and change the logic and delay to play around with it.
+
+
 [RA docs]: https://rust-analyzer.github.io/manual.html#configuration
 [rust-analyzer]: https://rust-analyzer.github.io/
 
-## Running tests
-
-The template comes configured for running unit tests and integration tests on the target.
-
-Unit tests reside in the library crate and can test private API; the initial set of unit tests are in `src/lib.rs`.
-`cargo test --lib` will run those unit tests.
-
-```console
-$ cargo test --lib
-(1/1) running `it_works`...
-└─ app::unit_tests::__defmt_test_entry @ src/lib.rs:33
-all tests passed!
-└─ app::unit_tests::__defmt_test_entry @ src/lib.rs:28
-```
-
-Integration tests reside in the `tests` directory; the initial set of integration tests are in `tests/integration.rs`.
-`cargo test --test integration` will run those integration tests.
-Note that the argument of the `--test` flag must match the name of the test file in the `tests` directory.
-
-```console
-$ cargo test --test integration
-(1/1) running `it_works`...
-└─ integration::tests::__defmt_test_entry @ tests/integration.rs:13
-all tests passed!
-└─ integration::tests::__defmt_test_entry @ tests/integration.rs:8
-```
-
-Note that to add a new test file to the `tests` directory you also need to add a new `[[test]]` section to `Cargo.toml`.
-
-To run all the tests via `cargo test` the tests need to be explicitly disabled for all the existing binary targets.
-See `Cargo.toml` for details on how to do this.
-
-## Support
-
-`app-template` is part of the [Knurling] project, [Ferrous Systems]' effort at
-improving tooling used to develop for embedded systems.
-
-If you think that our work is useful, consider sponsoring it via [GitHub
-Sponsors].
 
 ## License
 
@@ -219,12 +185,3 @@ Licensed under either of
 
 at your option.
 
-### Contribution
-
-Unless you explicitly state otherwise, any contribution intentionally submitted
-for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
-licensed as above, without any additional terms or conditions.
-
-[Knurling]: https://knurling.ferrous-systems.com
-[Ferrous Systems]: https://ferrous-systems.com/
-[GitHub Sponsors]: https://github.com/sponsors/knurling-rs
